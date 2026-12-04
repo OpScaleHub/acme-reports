@@ -1,0 +1,12 @@
+# ACME's hourly housekeeping (main.go): keeps acme-api's backup bucket on
+# the MinIO playground alive, and saves a sales report to this app's bucket.
+type: cron
+schedule: "17 * * * *"      # every hour at :17
+size: small
+secrets: [playground-s3]   # ACCESS_KEY_ID, ACCESS_SECRET_KEY (.hvo/secrets/prod/)
+env:
+  BACKUP_ENDPOINT: https://play.min.io
+  BACKUP_BUCKET: hvo-acme-api-5c2ddad6      # acme-api's needs.postgres.backup
+  STATS_URL: https://api-acme.nalyx.dev/stats
+needs:
+  bucket: {}                 # the reports: reports/<date>.json, reports/latest.json
