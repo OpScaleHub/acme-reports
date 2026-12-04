@@ -9,3 +9,4 @@ ACME Coffee's hourly housekeeping, deployed by HVO as a `type: cron` app:
    (`needs.bucket`) as `reports/<date>.json` and `reports/latest.json`.
 
 The playground keys are sealed with Keyfold in `.hvo/secrets/prod/`.
+<!-- webhook check 2026-12-04T17:25:15Z -->
