@@ -35,14 +35,14 @@ func env(k, def string) string {
 	return def
 }
 
-func client(endpoint, key, secret string) (*minio.Client, error) {
+func client(endpoint, region, key, secret string) (*minio.Client, error) {
 	u, err := url.Parse(endpoint)
 	if err != nil || u.Host == "" {
 		return nil, fmt.Errorf("bad endpoint %q", endpoint)
 	}
 	return minio.New(u.Host, &minio.Options{
 		Creds: credentials.NewStaticV4(key, secret, ""), Secure: u.Scheme == "https",
-		Region: env("AWS_REGION", "us-east-1"), BucketLookup: minio.BucketLookupPath,
+		Region: region, BucketLookup: minio.BucketLookupPath,
 	})
 }
 
@@ -53,7 +53,8 @@ func ensureBackupBucket(ctx context.Context) error {
 	if bucket == "" || key == "" {
 		return fmt.Errorf("backup bucket: BACKUP_BUCKET or the playground-s3 secret is missing")
 	}
-	c, err := client(env("BACKUP_ENDPOINT", "https://play.min.io"), key, secret)
+	// Its own region: AWS_REGION belongs to this app's bucket (HVO's storage).
+	c, err := client(env("BACKUP_ENDPOINT", "https://play.min.io"), env("BACKUP_REGION", "us-east-1"), key, secret)
 	if err != nil {
 		return err
 	}
@@ -86,7 +87,7 @@ func salesReport(ctx context.Context, now time.Time) error {
 		return fmt.Errorf("report: %s answered %d", statsURL, resp.StatusCode)
 	}
 	report, _ := json.MarshalIndent(map[string]any{"at": now.UTC(), "source": statsURL, "stats": json.RawMessage(body)}, "", "  ")
-	c, err := client(os.Getenv("AWS_ENDPOINT_URL"), os.Getenv("AWS_ACCESS_KEY_ID"), os.Getenv("AWS_SECRET_ACCESS_KEY"))
+	c, err := client(os.Getenv("AWS_ENDPOINT_URL"), env("AWS_REGION", "us-east-1"), os.Getenv("AWS_ACCESS_KEY_ID"), os.Getenv("AWS_SECRET_ACCESS_KEY"))
 	if err != nil {
 		return fmt.Errorf("report: no bucket (needs.bucket): %w", err)
 	}
